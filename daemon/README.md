@@ -236,6 +236,28 @@ systemctl --user daemon-reload && systemctl --user enable --now bag-pf-daemon.se
 > 解除/停止コマンドも `--write` 実行時に併せて表示される。Windows は未対応（`nohup`/`pm2`/タスク
 > スケジューラ等で `node src/index.js` を常駐させる）。
 
+### 自動起動を止める / 戻す（macOS）
+
+ユニットは `KeepAlive` 付きなので、`kill` しても launchd がすぐ再起動して 8765 を取り直す。
+常駐を止める時は launchd 側で停止 + 無効化する（plist はそのまま残り、ログイン後も起動しない）:
+
+```bash
+launchctl bootout gui/$(id -u)/com.buddypia.bag-pf-daemon   # 停止（launchd から外す）
+launchctl disable gui/$(id -u)/com.buddypia.bag-pf-daemon   # 無効化（ログイン時も起動しない）
+launchctl print-disabled gui/$(id -u) | grep bag-pf         # => "com.buddypia.bag-pf-daemon" => disabled
+```
+
+戻す時:
+
+```bash
+launchctl enable gui/$(id -u)/com.buddypia.bag-pf-daemon
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.buddypia.bag-pf-daemon.plist
+```
+
+> 停止中は MCP `bag_page_feedback`（`http://127.0.0.1:8765/mcp`）に繋がらず、お描きスクショを CLI に渡せない。
+> 他のローカルツールも 8765 を使うなら、止めずに `npm run service -- --write --port 8766` でユニットを
+> 作り直し、各 CLI の MCP URL も同じポートに合わせる。
+
 ## 3 CLI への MCP 登録（同じデーモン、キー名だけ違う）
 
 💡 **簡易セットアップ**:
