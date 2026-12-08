@@ -256,7 +256,8 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.buddypia.bag-pf-daem
 
 > 停止中は MCP `bag_page_feedback`（`http://127.0.0.1:8765/mcp`）に繋がらず、お描きスクショを CLI に渡せない。
 > 他のローカルツールも 8765 を使うなら、止めずに `npm run service -- --write --port 8766` でユニットを
-> 作り直し、各 CLI の MCP URL も同じポートに合わせる。
+> 作り直し、上の `bootout` → `bootstrap` で読み込み直す（plist を書き換えただけでは動作中のジョブに反映
+> されない）。各 CLI の MCP URL も同じポートに合わせる。
 
 ## 3 CLI への MCP 登録（同じデーモン、キー名だけ違う）
 
