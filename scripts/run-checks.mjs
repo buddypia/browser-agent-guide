@@ -194,6 +194,9 @@ export const CHECK_INPUT_SCOPES = {
       'package.json',
     ],
   },
+  'test:hooks': {
+    paths: ['.claude/hooks', '.claude/scripts', '.claude/settings.json', 'package.json'],
+  },
   'test:harness': {
     paths: [
       'scripts/check-harness.mjs',

@@ -30,7 +30,7 @@
   "scripts": {
     "postinstall": "node .claude/scripts/setup-skills.mjs",
     "check": "npm run check:fast && npm run test:guard && npm run test:e2e",
-    "check:fast": "node scripts/run-checks.mjs check:js check:harness check:sync check:markers check:glossary glossary:staleness test:glossary test:slug test:recipe test:prompt test:workflow-lib test:eg2 test:judge test:ai-client test:agent-verbs test:ship test:agy-hooks test:harness test:pf test:package",
+    "check:fast": "node scripts/run-checks.mjs check:js check:harness check:sync check:markers check:glossary glossary:staleness test:glossary test:slug test:recipe test:prompt test:workflow-lib test:eg2 test:judge test:ai-client test:agent-verbs test:ship test:agy-hooks test:hooks test:harness test:pf test:package",
     "test:e2e": "npm test && npm run test:ui",
     "test:guard": "python3 scripts/agent-worktree-guard/test_guard.py",
     "check:js": "node scripts/check-js.mjs",
@@ -54,6 +54,7 @@
     "test:agent-verbs": "node test/agent-verbs.test.mjs",
     "test:ship": "node --test test/auto-ship.test.mjs test/cleanup-merged-branches.test.mjs",
     "test:agy-hooks": "node --test test/antigravity-hooks.test.mjs",
+    "test:hooks": "node --test '.claude/scripts/lib/__tests__/*.test.mjs'",
     "test:harness": "node --test test/check-harness.test.mjs test/harness-library.test.mjs",
     "test:pf": "node test/page-feedback/compositor.test.mjs",
     "test:package": "node --test test/package-extension.test.mjs",
