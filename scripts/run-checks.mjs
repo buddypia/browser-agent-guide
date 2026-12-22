@@ -224,6 +224,21 @@ export const CHECK_INPUT_SCOPES = {
   'test:pf': {
     paths: ['lib/page-feedback', 'content', 'offscreen', 'background', 'test/page-feedback', 'package.json'],
   },
+  'test:package': {
+    paths: [
+      'manifest.json',
+      'background',
+      'content',
+      'icons',
+      'lib',
+      'offscreen',
+      'options',
+      'sidepanel',
+      'package-extension.sh',
+      'test/package-extension.test.mjs',
+      'package.json',
+    ],
+  },
 };
 
 function matchesPrefix(relPath, prefixes) {
