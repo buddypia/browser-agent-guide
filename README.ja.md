@@ -60,7 +60,7 @@ AI は自由に DOM を触るのではなく、**あらかじめ用意した動�
 1. 拡張アイコンを右クリック →「オプション」（またはサイドパネルの「設定」）
 2. **① AI 接続**: プロバイダ（OpenAI / Anthropic / Gemini / カスタム）と API キー、モデルを入力して保存
    - OpenAI 互換: `response_format: json_schema(strict)` を使用
-   - Anthropic: ツール強制（`tool_choice`）で構造化出力を取得
+   - Anthropic: `output_config.format` で構造化出力を取得
    - Gemini: `generationConfig.responseMimeType: "application/json"` と `responseJsonSchema` を指定
 3. **② AI注入の自動保存** で、注入した HTML / CSS / JS をこのURL・このドメイン・全サイトのどこへ保存するか選びます
 4. 手がかりを保存したり、チャットでページに変更を加えたりすると、選択した範囲のルールが自動で記憶されます

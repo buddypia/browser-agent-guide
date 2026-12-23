@@ -64,7 +64,7 @@ explicit user-requested page additions and are saved as re-apply recipes when th
 2. **① AI connection** — choose a provider (OpenAI / Anthropic / Gemini / custom OpenAI-compatible), paste the
    API key and model, then save
    - OpenAI-compatible: uses `response_format: json_schema` with `strict: true`
-   - Anthropic: forces structured output via `tool_choice`
+   - Anthropic: gets structured output via `output_config.format`
    - Gemini: uses `generationConfig.responseMimeType: "application/json"` with `responseJsonSchema`
 3. Choose **② AI injection auto-save** to decide whether injected HTML / CSS / JS should be saved for
    the current URL, current domain, or all sites

@@ -58,7 +58,7 @@ const messages = [{ role: 'user', content: 'pick' }];
   const choice = { choice: 'c0', reason: 'r' };
   const success = {
     openai: { choices: [{ message: { content: JSON.stringify(choice) } }] },
-    anthropic: { content: [{ type: 'tool_use', input: choice }] },
+    anthropic: { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(choice) }] },
   };
   const server = (provider, message) => async (_url, init) => {
     const body = JSON.parse(init.body);
@@ -71,7 +71,7 @@ const messages = [{ role: 'user', content: 'pick' }];
     for (const provider of ['openai', 'anthropic']) {
       sent.length = 0;
       globalThis.fetch = server(provider, "Unsupported parameter: 'temperature'");
-      const result = await callAIChoice({ ai: { ...ai, provider, temperature: 0 }, messages, keys: ['c0'] });
+      const result = await callAIChoice({ ai: { ...ai, provider, anthropicModel: 'claude-sonnet-4-6', temperature: 0 }, messages, keys: ['c0'] });
       assert.equal(result.choice, 'c0');
       assert.deepEqual(sent.map((b) => 'temperature' in b), [true, false]);
     }
@@ -96,6 +96,39 @@ const messages = [{ role: 'user', content: 'pick' }];
   assert.equal(migrateAi({ ...saved, model: 'gpt-5.6-sol' }).model, 'gpt-5.6-sol');
   assert.equal(migrateAi(undefined).model, DEFAULT_SETTINGS.ai.model);
   ok('migrateAi は停止するモデルだけを後継へ移す');
+}
+
+// (5) Claude には output_config.format で頼む。ツール強制と temperature は新しいモデルが 400 で拒否する。
+{
+  const choice = { choice: 'c0', reason: 'r' };
+  const sent = [];
+  const respond = (reply) => async (_url, init) => {
+    sent.push(JSON.parse(init.body));
+    return new Response(JSON.stringify(reply), { status: 200 });
+  };
+  const call = (anthropicModel) => callAIChoice({ ai: { ...ai, provider: 'anthropic', anthropicModel, temperature: 0 }, messages, keys: ['c0'] });
+  console.warn = () => {};
+  try {
+    // 思考ブロックが先に来ても本文だけを読む
+    globalThis.fetch = respond({ stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(choice) }] });
+    assert.equal((await call(DEFAULT_SETTINGS.ai.anthropicModel)).choice, 'c0');
+    const [latest] = sent;
+    assert.equal(latest.output_config.format.type, 'json_schema');
+    assert.deepEqual(latest.output_config.format.schema.properties.choice.enum, ['c0', 'none']);
+    for (const key of ['temperature', 'tools', 'tool_choice', 'thinking']) assert.ok(!(key in latest), `${key} は送らない`);
+    await call('claude-sonnet-4-6');
+    assert.equal(sent.at(-1).temperature, 0); // 決定性: 受け付ける世代には送る
+    assert.ok(!('effort' in sent.at(-1).output_config)); // Haiku 4.5 などは effort を受け付けない
+    // 途中で終わった応答は、本文が JSON として読めても使わない
+    for (const reason of ['max_tokens', 'refusal', 'schema_enforcement_failed']) {
+      globalThis.fetch = respond({ stop_reason: reason, content: [{ type: 'text', text: JSON.stringify(choice) }] });
+      await assert.rejects(call(DEFAULT_SETTINGS.ai.anthropicModel), new RegExp(reason));
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+    console.warn = realWarn;
+  }
+  ok('Claude は output_config.format で呼び、途中で終わった応答を使わない');
 }
 
 console.log(`\n${passed} passed`);
