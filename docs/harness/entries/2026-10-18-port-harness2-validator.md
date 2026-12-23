@@ -24,7 +24,8 @@
 ### `.claude/hooks/post-edit-invariants.mjs`
 - **change**: New PostToolUse hook (Claude Code + Codex) runs check-harness, check-sync-pairs and check-hook-refs on the edited checkout and blocks with the reason.
 - **observed**: New at the time; it surfaces violations right after the edit rather than at `npm run check`.
-- **verdict**: pending
+- **verdict**: inconclusive
+- **closed**: 2026-12-23, with no run, retro or PR since that isolates this edit
 
 ## Lesson
 

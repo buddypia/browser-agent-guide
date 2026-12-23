@@ -64,7 +64,7 @@ AI 绝不会即兴发起原始 DOM 调用，而是从**动词注册表**中选�
 1. 右键点击图标 → **选项**（或侧边栏的**设置**按钮）
 2. **① AI 连接** — 选择提供方（OpenAI / Anthropic / Gemini / OpenAI 兼容的自定义），粘贴 API 密钥与模型并保存
    - OpenAI 兼容：使用 `response_format: json_schema` 且 `strict: true`
-   - Anthropic：通过 `tool_choice` 强制结构化输出
+   - Anthropic：通过 `output_config.format` 获取结构化输出
    - Gemini：使用 `generationConfig.responseMimeType: "application/json"` 与 `responseJsonSchema`
 3. 在 **② AI 注入自动保存** 中决定注入的 HTML / CSS / JS 保存到当前 URL、当前域名还是所有站点
 4. 保存标注或让聊天更改页面后，Browser Agent Guide 会自动记住该范围

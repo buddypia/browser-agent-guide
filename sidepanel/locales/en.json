@@ -238,7 +238,7 @@
   "ai.err.apiError": "{provider} API error {status}: {body}",
   "ai.err.emptyResponse": "The AI response was empty.",
   "ai.err.geminiEmpty": "The Gemini response was empty. finishReason={reason}",
-  "ai.err.noToolOutput": "The AI did not return tool output.",
+  "ai.err.anthropicStopped": "The Claude response ended without a usable answer. stop_reason={reason}",
   "ai.err.bodyReadFailed": "(failed to read body)",
   "ai.err.jsonParseDetail": "JSON parse error: {message}\nText around the error:\n>>> {snippet}\n>>> {indicator}\nOriginal response (partial): {head}...",
   "ai.err.jsonParseSimple": "JSON parse error: {message}. Original response: {content}",

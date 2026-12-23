@@ -194,6 +194,16 @@ export const CHECK_INPUT_SCOPES = {
       'package.json',
     ],
   },
+  'test:hooks': {
+    paths: [
+      '.claude/hooks',
+      '.claude/scripts',
+      '.claude/settings.json',
+      'scripts/agent-worktree-guard',
+      'test/bash-guards.test.mjs',
+      'package.json',
+    ],
+  },
   'test:harness': {
     paths: [
       'scripts/check-harness.mjs',
@@ -223,6 +233,21 @@ export const CHECK_INPUT_SCOPES = {
   },
   'test:pf': {
     paths: ['lib/page-feedback', 'content', 'offscreen', 'background', 'test/page-feedback', 'package.json'],
+  },
+  'test:package': {
+    paths: [
+      'manifest.json',
+      'background',
+      'content',
+      'icons',
+      'lib',
+      'offscreen',
+      'options',
+      'sidepanel',
+      'package-extension.sh',
+      'test/package-extension.test.mjs',
+      'package.json',
+    ],
   },
 };
 

@@ -150,29 +150,29 @@ export const GH_PR_MERGE_WORKTREE_DENY_REASON = [
   '     `gh pr view <n> --json state,mergedAt` で MERGED を確認する（retry 前に）。',
 ].join('\n');
 
-async function main() {
+/** bash-guards.mjs 와 standalone main 이 함께 쓰는 진입점. */
+export async function run(data) {
   try {
-    const data = await readStdin();
     const toolInput = data.tool_input || {};
     const command = toolInput.command || '';
 
     // main 이 다른 worktree 에 있는 상태의 `gh pr merge --delete-branch`/`-d` → deny (항상 실패하는
     // footgun 을 실행 전에 차단; deny 의 reason 은 AI 에게 전달되어 올바른 대체 절차로 유도한다)
     if (shouldDenyDeleteBranchFromWorktree(command, data)) {
-      return output(HookOutput.deny(GH_PR_MERGE_WORKTREE_DENY_REASON));
+      return HookOutput.deny(GH_PR_MERGE_WORKTREE_DENY_REASON);
     }
 
     const cwd = resolveProjectDir(data);
 
     // git merge 커맨드가 아니면 무조건 통과
     if (!isGitMerge(command)) {
-      return output(HookOutput.passthrough());
+      return HookOutput.passthrough();
     }
 
     // --ff-only merge는 staging area를 파괴하지 않으므로 무조건 허용
     // HEAD 전진만 수행하며, 충돌 시 git 자체가 거부함
     if (isFfOnlyMerge(command)) {
-      return output(HookOutput.passthrough());
+      return HookOutput.passthrough();
     }
 
     // staged changes 확인
@@ -183,7 +183,7 @@ async function main() {
       const fileList = staged.split('\n').slice(0, 5).join(', ');
       const suffix = fileCount > 5 ? ` 외 ${fileCount - 5}건` : '';
 
-      return output(HookOutput.deny(
+      return HookOutput.deny(
         [
           `MERGE BLOCKED: staged changes ${fileCount}건 검출 (${fileList}${suffix})`,
           '',
@@ -193,19 +193,19 @@ async function main() {
           '커밋 실패 시: 원인을 해결한 후 다시 커밋하세요.',
           'merge를 먼저 실행하면 staged 변경이 소실됩니다.',
         ].join('\n')
-      ));
+      );
     }
 
     // staged changes 없음 → merge 허용
-    return output(HookOutput.passthrough());
+    return HookOutput.passthrough();
   } catch (_) {
     // NOTE: console.error 사용 금지 — stderr 출력이 Claude Code에 "hook error"로 표시됨
-    return output(HookOutput.passthrough());
+    return HookOutput.passthrough();
   }
 }
 
 // Standalone fallback (settings.json 직접 호출 시). 테스트는 __HOOK_ORCHESTRATOR__ 로 main 실행을 막고
 // 위의 export 된 순수 함수를 직접 검증한다.
 if (!globalThis.__HOOK_ORCHESTRATOR__) {
-  safeHookMain(main);
+  safeHookMain(async () => output(await run(await readStdin())));
 }
