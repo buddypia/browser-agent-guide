@@ -62,7 +62,7 @@ harness2's harnessing-level recursion: each harness change leaves a record that 
 ### `<component path>`
 - **change**: <what the edit did>
 - **observed**: <the execution difference and where it was seen; for a new edit, what to watch>
-- **verdict**: helped | hurt | no observed effect | confounded | pending
+- **verdict**: helped | hurt | no observed effect | inconclusive | confounded | pending
 
 ## Lesson
 
@@ -72,9 +72,11 @@ harness2's harnessing-level recursion: each harness change leaves a record that 
 - **confidence**: high | medium | low — <why>
 ```
 
-- Write `NO_ENTRY` as the whole Lesson section when the rows show no reusable contrast; the rows are still worth keeping. A lesson resting only on `confounded`/`pending` rows must be `low` (the check enforces it).
+- Write `NO_ENTRY` as the whole Lesson section when the rows show no reusable contrast; the rows are still worth keeping. A lesson resting only on `inconclusive`/`confounded`/`pending` rows must be `low` (the check enforces it).
 - Prefer `confounded` over a guess: several components changed at once, or one run is all that stands behind it. Being merged never shows an edit helped.
 - A new edit starts `pending`. When later evidence isolates it (a recurrence, a retro, a check that caught something), settle the verdict in that entry and cite the evidence; INDEX.md lists what is still open.
+- Do not leave rows open for good. When you touch the harness, close every `pending` row older than 60 days that nothing isolates: set it to `inconclusive` and add `- **closed**: <date>, <why it could not be settled>`. A closed row is no evidence for or against the edit. The 25 rows left over from October 2026 were closed this way.
+- Record a change only when it answers a failure you can name. A wording fix, a rename or a refactor takes the `Harness-Entry: none` trailer instead of a row nobody will settle.
 
 ### Writing the entry
 Write it yourself in the session that made the change, in every CLI: that session already holds the diff and the evidence that motivated it. `make ship`'s headless reviewer then checks settled verdicts and lessons against the evidence they cite.

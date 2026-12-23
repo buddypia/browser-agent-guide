@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 export const LIBRARY_DIR = 'docs/harness';
 export const ENTRIES_DIR = `${LIBRARY_DIR}/entries`;
 export const INDEX = `${LIBRARY_DIR}/INDEX.md`;
-export const VERDICTS = ['helped', 'hurt', 'no observed effect', 'confounded', 'pending'];
+// `inconclusive` closes a row that nobody could settle: it is not evidence either way, and no later change has to cite it.
+export const VERDICTS = ['helped', 'hurt', 'no observed effect', 'inconclusive', 'confounded', 'pending'];
 const SETTLED = new Set(['helped', 'hurt', 'no observed effect']);
 const DIMENSIONS = new Set(['INV', 'DOM', 'INV+DOM']);
 const ENTRY_NAME = /^(\d{4}-\d{2}-\d{2})-[a-z0-9][a-z0-9-]*\.md$/;
@@ -99,7 +100,7 @@ export function validateEntry(name, src) {
     const level = /^(high|medium|low)\b/.exec(e.lesson.confidence || '')?.[1];
     if (e.lesson.confidence && !level) errs.push(`${rel}: lesson confidence must start with high, medium or low`);
     if (level && level !== 'low' && !e.edits.some((ed) => SETTLED.has(ed.verdict))) {
-      errs.push(`${rel}: a lesson resting only on confounded or pending rows is a guess; set confidence to low, narrow it, or write NO_ENTRY`);
+      errs.push(`${rel}: a lesson resting only on inconclusive, confounded or pending rows is a guess; set confidence to low, narrow it, or write NO_ENTRY`);
     }
     if (e.lesson.lesson && !/AGENTS\.md|skill|script|subagent|hook|check|`/i.test(e.lesson.lesson)) {
       errs.push(`${rel}: the lesson must name the harness component it concerns (AGENTS.md, a skill, script, subagent, hook or check)`);
