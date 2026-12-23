@@ -91,6 +91,7 @@ const messages = [{ role: 'user', content: 'pick' }];
   const saved = { provider: 'openai', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' };
   assert.notEqual(DEFAULT_SETTINGS.ai.model, 'gpt-4o-mini');
   assert.equal(migrateAi(saved).model, DEFAULT_SETTINGS.ai.model);
+  for (const model of ['gpt-4o', 'gpt-4.1', 'gpt-4.1-mini-2025-04-14', 'gpt-5-nano']) assert.equal(migrateAi({ ...saved, model }).model, 'gpt-6-luna');
   assert.equal(migrateAi({ ...saved, provider: 'custom' }).model, 'gpt-4o-mini');
   assert.equal(migrateAi({ ...saved, baseUrl: 'http://127.0.0.1:1234/v1' }).model, 'gpt-4o-mini');
   assert.equal(migrateAi({ ...saved, model: 'gpt-5.6-sol' }).model, 'gpt-5.6-sol');
