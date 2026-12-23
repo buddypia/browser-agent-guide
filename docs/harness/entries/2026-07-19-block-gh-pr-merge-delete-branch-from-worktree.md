@@ -9,7 +9,8 @@
 ### `.claude/scripts/merge-guard.mjs`
 - **change**: PreToolUse deny for `gh pr merge` with `--delete-branch`/`-d` only when the default branch is checked out in another worktree (`git worktree list --porcelain`); passes through from the main checkout; the deny reason reaches the model and redirects to `gh pr merge --squash` + `agent-worktree-guard cleanup`. New 6-test contract `merge-guard.test.mjs`.
 - **observed**: The retro exercised the deny and the main-checkout passthrough by hand; no later retro, commit or PR records the deny firing or the footgun recurring, which fits both "agents stopped adding the flag" and "the guard never had a chance to fire". Watch for a deny citing `--delete-branch` in a transcript, or `already used by worktree` output after a `gh pr merge`.
-- **verdict**: pending
+- **verdict**: inconclusive
+- **closed**: 2026-12-23, with no run, retro or PR since that isolates this edit
 
 ### `.claude/scripts/lib/review-report.mjs`
 - **change**: The REVIEW.md scaffold stopped recommending `--delete-branch` and says cleanup deletes the remote branch.

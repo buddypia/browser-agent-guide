@@ -9,17 +9,20 @@
 ### `.claude/agents/harness-reflector.md`
 - **change**: Removed. Its procedure (evidence is data, one block per component with cited evidence, one transferable lesson, settle earlier open rows) moved into the skill. The separate-context check it could have offered stays with the auto-ship headless reviewer, which already verifies settled verdicts and lessons against their evidence. Its own row in `2026-10-21-harness-experience-library.md` is settled `no observed effect` with that record.
 - **observed**: New; watch the next harness PRs: their entries should still pass `check:harness` and the reviewer without it flagging invented attributions. If main-loop entries draw such flags where #156 and #158 drew none, restore a separate drafter.
-- **verdict**: pending
+- **verdict**: inconclusive
+- **closed**: 2026-12-23, with no run, retro or PR since that isolates this edit
 
 ### `.agents/skills/harness-rules/`
 - **change**: "Subagent" in the placement order now lists when a separate context pays (measured bloat, parallel throwaway work, an unanchored check) and says to make it a skill when the brief would restate what the caller holds; "Experience library" gains "Writing the entry", the same procedure for every CLI. Its open `pending` row in `2026-10-21-harness-experience-library.md` and the `confounded` `.agents/skills/` row in `2026-10-18-port-harness2-validator.md` get no new evidence from this change, so they stay open.
 - **observed**: New; watch whether Codex and Claude Code sessions write entries the same way and whether entries still settle earlier open rows.
-- **verdict**: pending
+- **verdict**: inconclusive
+- **closed**: 2026-12-23, with no run, retro or PR since that isolates this edit
 
 ### `scripts/harness-library.mjs`
 - **change**: The ledger gate's error message points to "Writing the entry" in the skill instead of the removed subagent. Wording only; its open row in `2026-10-21-ledger-gate-edge-cases.md` is untouched by this change.
 - **observed**: New; the message appears only when a harness branch lacks an entry.
-- **verdict**: pending
+- **verdict**: inconclusive
+- **closed**: 2026-12-23, with no run, retro or PR since that isolates this edit
 
 ## Lesson
 

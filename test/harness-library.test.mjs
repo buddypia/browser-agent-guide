@@ -82,6 +82,14 @@ describe('harness library entries', () => {
     hasError(errsOf(ENTRY.replace('confidence**: medium', 'confidence**: sure')), 'high, medium or low');
   });
 
+  test('an inconclusive row is closed but never supports a lesson', () => {
+    const closed = ENTRY.replace('verdict**: helped', 'verdict**: inconclusive');
+    hasError(errsOf(closed), 'is a guess');
+    const low = closed.replace('confidence**: medium', 'confidence**: low');
+    assert.deepEqual(errsOf(low), []);
+    assert.match(renderIndex([{ name: NAME, src: low }]), /## Verdicts still open[\s\S]*- none/);
+  });
+
   test('the lesson must name a harness component', () => {
     hasError(errsOf(ENTRY.replace('Name it in AGENTS.md.', 'Be thorough.')), 'must name the harness component');
   });
