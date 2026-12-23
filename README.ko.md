@@ -65,7 +65,7 @@ AI는 원시 DOM 호출을 즉흥적으로 하지 않습니다. **동사 레지�
 1. 아이콘 우클릭 → **옵션** (또는 사이드 패널의 **설정** 버튼)
 2. **① AI 연결** — 제공자(OpenAI / Anthropic / Gemini / OpenAI 호환 커스텀) 선택 후 API 키와 모델을 입력하고 저장
    - OpenAI 호환: `response_format: json_schema`에 `strict: true` 사용
-   - Anthropic: `tool_choice`로 구조화 출력을 강제
+   - Anthropic: `output_config.format`으로 구조화 출력을 받음
    - Gemini: `generationConfig.responseMimeType: "application/json"`과 `responseJsonSchema` 사용
 3. **② AI 주입 자동 저장**에서 주입한 HTML / CSS / JS를 현재 URL / 현재 도메인 / 모든 사이트 중 어디에 저장할지 선택
 4. 주석을 저장하거나 채팅으로 페이지를 변경하면 Browser Agent Guide가 해당 범위를 자동으로 기억

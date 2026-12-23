@@ -238,7 +238,7 @@
   "ai.err.apiError": "{provider} API 오류 {status}: {body}",
   "ai.err.emptyResponse": "AI 응답이 비어 있습니다.",
   "ai.err.geminiEmpty": "Gemini 응답이 비어 있습니다. finishReason={reason}",
-  "ai.err.noToolOutput": "AI가 도구 출력을 반환하지 않았습니다.",
+  "ai.err.anthropicStopped": "Claude 응답이 쓸 수 있는 답 없이 끝났습니다. stop_reason={reason}",
   "ai.err.bodyReadFailed": "(본문 읽기 실패)",
   "ai.err.jsonParseDetail": "JSON 파싱 오류: {message}\n오류 주변 텍스트:\n>>> {snippet}\n>>> {indicator}\n원본 응답 텍스트(일부): {head}...",
   "ai.err.jsonParseSimple": "JSON 파싱 오류: {message}. 원본 응답 텍스트: {content}",

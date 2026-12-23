@@ -238,7 +238,7 @@
   "ai.err.apiError": "{provider} API エラー {status}: {body}",
   "ai.err.emptyResponse": "AI応答が空でした。",
   "ai.err.geminiEmpty": "Gemini応答が空でした。finishReason={reason}",
-  "ai.err.noToolOutput": "AIがツール出力を返しませんでした。",
+  "ai.err.anthropicStopped": "Claudeの応答が使える答えになる前に終わりました。stop_reason={reason}",
   "ai.err.bodyReadFailed": "(本文取得失敗)",
   "ai.err.jsonParseDetail": "JSONパースエラー: {message}\nエラー周辺のテキスト:\n>>> {snippet}\n>>> {indicator}\n元の応答テキスト(部分): {head}...",
   "ai.err.jsonParseSimple": "JSONパースエラー: {message}. 元の応答テキスト: {content}",

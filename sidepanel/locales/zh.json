@@ -238,7 +238,7 @@
   "ai.err.apiError": "{provider} API 错误 {status}：{body}",
   "ai.err.emptyResponse": "AI 响应为空。",
   "ai.err.geminiEmpty": "Gemini 响应为空。finishReason={reason}",
-  "ai.err.noToolOutput": "AI 未返回工具输出。",
+  "ai.err.anthropicStopped": "Claude 响应在给出可用答案之前结束。stop_reason={reason}",
   "ai.err.bodyReadFailed": "（正文读取失败）",
   "ai.err.jsonParseDetail": "JSON 解析错误：{message}\n错误附近的文本：\n>>> {snippet}\n>>> {indicator}\n原始响应文本（部分）：{head}...",
   "ai.err.jsonParseSimple": "JSON 解析错误：{message}。原始响应文本：{content}",
