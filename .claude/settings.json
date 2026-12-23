@@ -41,39 +41,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/agent-worktree-guard.mjs\" pre-tool",
-            "timeout": 5,
-            "statusMessage": "Agent Worktree Guard: checking worktree command"
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/merge-guard.mjs\"",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/bash-guards.mjs\" pre",
             "timeout": 30,
-            "statusMessage": "Merge Guard: checking merge state"
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/destructive-git-guard.mjs\"",
-            "timeout": 30,
-            "statusMessage": "Destructive Git Guard: working tree protection"
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/commit-guard.mjs\"",
-            "timeout": 30,
-            "statusMessage": "Commit Guard: main protection"
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree-session-owner-guard.mjs\"",
-            "timeout": 5,
-            "statusMessage": "Worktree Owner: cross-worktree confinement"
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-ship-review-guard.mjs\"",
-            "timeout": 30,
-            "statusMessage": "Pre-Ship Review: checking confirmation marker"
+            "statusMessage": "Bash Guards: worktree / merge / commit / ship checks"
           }
         ]
       }
@@ -95,15 +65,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/agent-worktree-guard.mjs\" post-tool",
-            "timeout": 5,
-            "statusMessage": "Agent Worktree Guard: updating worktree ledger"
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree-owner-tracker.mjs\"",
-            "timeout": 5,
-            "statusMessage": "Worktree Owner: recording session ownership"
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/bash-guards.mjs\" post",
+            "timeout": 10,
+            "statusMessage": "Bash Guards: recording worktree state"
           }
         ]
       }

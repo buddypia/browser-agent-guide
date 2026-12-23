@@ -195,7 +195,14 @@ export const CHECK_INPUT_SCOPES = {
     ],
   },
   'test:hooks': {
-    paths: ['.claude/hooks', '.claude/scripts', '.claude/settings.json', 'package.json'],
+    paths: [
+      '.claude/hooks',
+      '.claude/scripts',
+      '.claude/settings.json',
+      'scripts/agent-worktree-guard',
+      'test/bash-guards.test.mjs',
+      'package.json',
+    ],
   },
   'test:harness': {
     paths: [

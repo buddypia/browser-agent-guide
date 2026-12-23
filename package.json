@@ -54,7 +54,7 @@
     "test:agent-verbs": "node test/agent-verbs.test.mjs",
     "test:ship": "node --test test/auto-ship.test.mjs test/cleanup-merged-branches.test.mjs",
     "test:agy-hooks": "node --test test/antigravity-hooks.test.mjs",
-    "test:hooks": "node --test '.claude/scripts/lib/__tests__/*.test.mjs'",
+    "test:hooks": "node --test '.claude/scripts/lib/__tests__/*.test.mjs' test/bash-guards.test.mjs",
     "test:harness": "node --test test/check-harness.test.mjs test/harness-library.test.mjs",
     "test:pf": "node test/page-feedback/compositor.test.mjs",
     "test:package": "node --test test/package-extension.test.mjs",
