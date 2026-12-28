@@ -15,7 +15,7 @@ import {
   writeCheckCache,
   writeGateStamp,
 } from '../scripts/agent-scratchpad.mjs';
-import { CI_JOBS, ciState, decide, mergedPr, parseReview, prTitle, staticReasons } from '../scripts/auto-ship.mjs';
+import { CI_JOBS, ciState, decide, mergedPr, parseReview, prTitle, staticReasons, waitForPrCi } from '../scripts/auto-ship.mjs';
 
 const made = [];
 after(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -149,4 +149,104 @@ test('agent-scratchpad caches JS syntax, per-check digests, gate stamps, AI revi
 
   writeFileSync(join(wtDir, 'package-lock.json'), '{"lockfileVersion":3,"changed":true}\n');
   assert.equal(canShareNodeModules(wtDir, mainDir), false);
+});
+
+test('waitForPrCi checks immediately without subscribing or sleeping when already settled', () => {
+  const done = (name) => ({ name, status: 'completed', conclusion: 'success' });
+  let subscribed = 0;
+  let slept = 0;
+  const result = waitForPrCi({
+    prUrl: 'https://github.com/o/r/pull/1',
+    head: 'abc123',
+    wt: '.',
+    readRuns: () => [done('fast'), done('daemon'), done('e2e')],
+    subscribe: () => { subscribed += 1; return 'sub_1'; },
+    sleep: () => { slept += 1; },
+    logFn: () => {},
+  });
+  assert.equal(result, 'pass');
+  assert.equal(subscribed, 0);
+  assert.equal(slept, 0);
+});
+
+test('waitForPrCi wakes via gh event listen, retries on timeout exit 8, and deletes subscription', () => {
+  const done = (name, conclusion = 'success') => ({ name, status: 'completed', conclusion });
+  const responses = [
+    [],
+    [done('fast')],
+    [done('fast'), done('daemon'), done('e2e')],
+  ];
+  const events = [8, 0];
+  let clock = 0;
+  let deleted = null;
+  let slept = 0;
+  const result = waitForPrCi({
+    prUrl: 'https://github.com/o/r/pull/42',
+    head: 'abc123',
+    wt: '.',
+    timeoutMs: 300_000,
+    readRuns: () => responses.shift() ?? [done('fast'), done('daemon'), done('e2e')],
+    subscribe: (url) => {
+      assert.equal(url, 'https://github.com/o/r/pull/42');
+      return 'sub_42';
+    },
+    listen: (subId, stepSec) => {
+      assert.equal(subId, 'sub_42');
+      assert.ok(stepSec >= 1 && stepSec <= 60);
+      clock += 10_000;
+      return events.shift();
+    },
+    unsubscribe: (subId) => { deleted = subId; },
+    sleep: () => { slept += 1; },
+    now: () => clock,
+    logFn: () => {},
+  });
+  assert.equal(result, 'pass');
+  assert.equal(deleted, 'sub_42');
+  assert.equal(slept, 0);
+});
+
+test('waitForPrCi falls back to polling when subscribe or listen fails and still cleans up', () => {
+  const done = (name) => ({ name, status: 'completed', conclusion: 'success' });
+  let clock = 0;
+  let deleted = null;
+  let slept = 0;
+  let reads = 0;
+  const result = waitForPrCi({
+    prUrl: 'https://github.com/o/r/pull/7',
+    head: 'abc123',
+    wt: '.',
+    timeoutMs: 120_000,
+    pollSecs: 15,
+    readRuns: () => {
+      reads += 1;
+      return reads >= 3 ? [done('fast'), done('daemon'), done('e2e')] : [];
+    },
+    subscribe: () => 'sub_7',
+    listen: () => { clock += 1_000; return 1; },
+    unsubscribe: (subId) => { deleted = subId; },
+    sleep: (secs) => { slept += 1; clock += secs * 1000; },
+    now: () => clock,
+    logFn: () => {},
+  });
+  assert.equal(result, 'pass');
+  assert.equal(deleted, 'sub_7');
+  assert.equal(slept, 2);
+
+  let subFailSlept = 0;
+  let subFailReads = 0;
+  const subFail = waitForPrCi({
+    prUrl: 'https://github.com/o/r/pull/8',
+    head: 'abc123',
+    wt: '.',
+    readRuns: () => {
+      subFailReads += 1;
+      return subFailReads >= 2 ? [done('fast'), done('daemon'), done('e2e')] : [];
+    },
+    subscribe: () => { throw new Error('preview disabled'); },
+    sleep: () => { subFailSlept += 1; },
+    logFn: () => {},
+  });
+  assert.equal(subFail, 'pass');
+  assert.equal(subFailSlept, 1);
 });

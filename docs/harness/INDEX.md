@@ -7,6 +7,7 @@ How to write and settle entries: `.agents/skills/harness-rules/SKILL.md`.
 
 | entry | date | dim | component → verdict | cue (when the lesson applies) |
 |---|---|---|---|---|
+| [Wait for PR CI with gh event listen in auto-ship](entries/2026-12-28-wait-for-pr-ci-with-gh-event-listen.md) | 2026-12-28 | INV | `scripts/auto-ship.mjs` pending | — |
 | [Run the Claude Code Bash guards in one process](entries/2026-12-23-run-bash-guards-in-one-process.md) | 2026-12-23 | INV | `.claude/hooks/bash-guards.mjs` pending; `.claude/settings.json` pending; `.claude/hooks/agent-worktree-guard.mjs` no observed effect; `.claude/scripts/merge-guard.mjs` no observed effect; `.agents/skills/harness-rules/SKILL.md` pending | — |
 | [Apply task continuity, experiment checks and cross-session memory review](entries/2026-10-28-apply-ai-harness-collection.md) | 2026-10-28 | INV | `AGENTS.md` inconclusive; `.agents/skills/task-continuity/` inconclusive; `.agents/skills/testing/` inconclusive; `.agents/skills/harness-rules/` inconclusive | — |
 | [Fold the harness-reflector subagent into the harness-rules skill](entries/2026-10-25-fold-harness-reflector-into-skill.md) | 2026-10-25 | INV | `.claude/agents/harness-reflector.md` inconclusive; `.agents/skills/harness-rules/` inconclusive; `scripts/harness-library.mjs` inconclusive | A subagent whose brief has to restate context the calling session already holds (its diff, its motivating evidence) and whose input fits in the main context. |
@@ -25,6 +26,7 @@ How to write and settle entries: `.agents/skills/harness-rules/SKILL.md`.
 
 Settle these when later evidence (a recurrence, a retro, a PR) isolates the edit.
 
+- [2026-12-28-wait-for-pr-ci-with-gh-event-listen.md](entries/2026-12-28-wait-for-pr-ci-with-gh-event-listen.md): `scripts/auto-ship.mjs` pending
 - [2026-12-23-run-bash-guards-in-one-process.md](entries/2026-12-23-run-bash-guards-in-one-process.md): `.claude/hooks/bash-guards.mjs` pending, `.claude/settings.json` pending, `.agents/skills/harness-rules/SKILL.md` pending
 - [2026-10-18-port-harness2-validator.md](entries/2026-10-18-port-harness2-validator.md): `AGENTS.md` confounded, `.agents/skills/` confounded, `.agents/skills/bag-memo/SKILL.md` confounded
 - [2026-10-14-remove-self-attested-ship-gates.md](entries/2026-10-14-remove-self-attested-ship-gates.md): `.claude/scripts/mark-pre-ship-confirmed.mjs` confounded, `.claude/hooks/worktree-review-report-guard.mjs` confounded

@@ -114,6 +114,76 @@ const log = (msg) => console.error(`[auto-ship] ${msg}`);
 const sh = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 }).trim();
 const run = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, stdio: 'inherit' }).status === 0;
 
+const PR_URL_RE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+$/;
+const EVENT_CHECK_SUITE = 'com.github.pull_request.check_suite.status.changed.v1';
+
+/**
+ * Wait for CI checks on `head` using `gh event listen` when given a github.com PR URL.
+ * Always reads current state first (no blind initial sleep), bounds each listen step, deletes the
+ * subscription in `finally`, and falls back to `sleep(pollSecs)` when event streaming is unavailable.
+ */
+export function waitForPrCi({
+  prUrl,
+  head,
+  wt,
+  timeoutMs = CI_TIMEOUT_MS,
+  pollSecs = CI_POLL_SECS,
+  jobs = CI_JOBS,
+  readRuns = () => JSON.parse(sh('gh', ['api', `repos/{owner}/{repo}/commits/${head}/check-runs?per_page=100`, '--jq', '.check_runs'], wt)),
+  subscribe = (url) => sh('gh', ['event', 'subscription', 'create', '--resource', url, '--event', EVENT_CHECK_SUITE, '--json', 'id', '--jq', '.id'], wt),
+  listen = (subId, stepSec) => spawnSync('gh', ['event', 'listen', '--subscription', subId, '--count', '1', '--timeout', `${stepSec}s`], { cwd: wt, stdio: 'ignore', timeout: (stepSec + 30) * 1000 }).status,
+  unsubscribe = (subId) => { spawnSync('gh', ['event', 'subscription', 'delete', subId], { cwd: wt, stdio: 'ignore', timeout: 30_000 }); },
+  sleep = (secs) => { spawnSync('sleep', [String(secs)]); },
+  now = () => Date.now(),
+  logFn = log,
+}) {
+  const read = () => {
+    try {
+      return ciState(readRuns(), jobs);
+    } catch (e) {
+      logFn(`CI status read failed, retrying: ${String(e.message ?? e).split('\n')[0]}`);
+      return 'pending';
+    }
+  };
+  const deadline = now() + timeoutMs;
+  let ci = read();
+  if (ci !== 'pending') return ci;
+
+  let subId = null;
+  let useEvents = PR_URL_RE.test(prUrl ?? '');
+  try {
+    if (useEvents) {
+      try {
+        subId = subscribe(prUrl) || null;
+        if (!subId) useEvents = false;
+      } catch (e) {
+        logFn(`gh event subscribe unavailable, falling back to polling: ${String(e.message ?? e).split('\n')[0]}`);
+        useEvents = false;
+      }
+    }
+    while (ci === 'pending' && now() < deadline) {
+      const remainingSec = Math.max(1, Math.ceil((deadline - now()) / 1000));
+      if (useEvents && subId) {
+        const stepSec = Math.max(1, Math.min(60, remainingSec));
+        const status = listen(subId, stepSec);
+        if (status !== 0 && status !== 8) {
+          logFn(`gh event listen exited ${status}, falling back to polling`);
+          useEvents = false;
+          sleep(Math.min(pollSecs, remainingSec));
+        }
+      } else {
+        sleep(Math.min(pollSecs, remainingSec));
+      }
+      ci = read();
+    }
+    return ci;
+  } finally {
+    if (subId) {
+      try { unsubscribe(subId); } catch {}
+    }
+  }
+}
+
 function main(dryRun) {
   const wt = sh('git', ['rev-parse', '--show-toplevel'], process.cwd());
   const mainRoot = dirname(resolve(wt, sh('git', ['rev-parse', '--git-common-dir'], wt)));
@@ -230,17 +300,8 @@ ${diff}
   if (reasons.length) stop('NEEDS_HUMAN', `${pr.url} — ${reasons.join('; ')}`);
 
   // CI on this exact commit (check runs by SHA, so a previous push's green checks can never count).
-  const deadline = Date.now() + CI_TIMEOUT_MS;
-  let ci = 'pending';
   log(`waiting for CI (${CI_JOBS.join(', ')}) on ${head.slice(0, 8)}…`);
-  while (ci === 'pending' && Date.now() < deadline) {
-    spawnSync('sleep', [String(CI_POLL_SECS)]);
-    try {
-      ci = ciState(JSON.parse(sh('gh', ['api', `repos/{owner}/{repo}/commits/${head}/check-runs?per_page=100`, '--jq', '.check_runs'], wt)));
-    } catch (e) {
-      log(`CI status read failed, retrying: ${e.message.split('\n')[0]}`);
-    }
-  }
+  const ci = waitForPrCi({ prUrl: pr.url, head, wt });
   // check-runs returns the latest run per job, so after `gh run rerun --failed` a re-run of make ship sees the new result.
   if (ci !== 'pass') stop('FAILED', `CI ${ci === 'fail' ? 'failed' : 'did not finish in time'}: ${pr.url}/checks — read \`gh run view --log-failed\`; fix, commit and re-run make ship (flake on the same HEAD: \`gh run rerun --failed\` first)`);
 
